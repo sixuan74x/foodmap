@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学城美食地图 · 发现好味道</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Plus Jakarta Sans','Noto Sans SC',sans-serif;background:#F5F4F0;color:#1A1A18;font-size:14px;}
+:root{
+  --brand:#E8472A;--brand-h:#C93D21;--brand-l:#FEF0ED;
+  --green:#639922;--amber:#F0992B;--blue:#378ADD;
+  --t1:#1A1A18;--t2:#6B6B67;--t3:#A8A8A4;
+  --bd:rgba(0,0,0,.08);--bd2:rgba(0,0,0,.15);
+  --r:8px;--rl:12px;
+  --fn:'Plus Jakarta Sans','Noto Sans SC',sans-serif;
+}
+.shell{display:flex;flex-direction:column;height:100vh;}
+
+/* TOPBAR */
+.topbar{height:52px;background:#fff;border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;z-index:20;}
+.logo{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.logo-icon{width:30px;height:30px;background:var(--brand);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;}
+.logo-name{font-size:14px;font-weight:700;letter-spacing:-.3px;line-height:1.2;}
+.logo-sub{font-size:10px;color:var(--t3);}
+.search-wrap{flex:1;max-width:280px;display:flex;align-items:center;gap:6px;background:#F5F4F0;border:1px solid var(--bd);border-radius:8px;padding:0 10px;height:32px;transition:border-color .15s;}
+.search-wrap:focus-within{border-color:var(--brand);}
+.search-wrap input{border:none;background:transparent;font-size:12px;color:var(--t1);outline:none;flex:1;font-family:var(--fn);}
+.search-wrap input::placeholder{color:var(--t3);}
+.nav-tabs{display:flex;gap:2px;margin-left:6px;}
+.ntab{padding:5px 11px;border-radius:6px;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;border:none;background:transparent;font-family:var(--fn);transition:all .15s;white-space:nowrap;}
+.ntab:hover{background:#F5F4F0;color:var(--t1);}
+.ntab.on{background:var(--brand-l);color:var(--brand);}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.ai-cta-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--fn);transition:background .15s;white-space:nowrap;position:relative;}
+.ai-cta-btn:hover{background:var(--brand-h);}
+.spark{animation:twirl 2.5s linear infinite;display:inline-block;}
+@keyframes twirl{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.3) rotate(180deg)}}
+.ai-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#FF4444;border-radius:50%;border:1.5px solid #fff;animation:ping 1.6s ease-in-out infinite;}
+@keyframes ping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+
+/* FEATURE BAR */
+.feature-bar{background:#fff;border-bottom:1px solid var(--bd);padding:0 14px;height:32px;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.feature-bar::-webkit-scrollbar{display:none;}
+.feat{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--t2);white-space:nowrap;padding:3px 9px;border-radius:20px;border:1px solid var(--bd);background:#fff;flex-shrink:0;}
+.fdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+
+/* FILTER BAR */
+.filter-bar{background:#fff;border-bottom:1px solid var(--bd);padding:7px 12px;display:flex;flex-direction:column;gap:7px;flex-shrink:0;}
+.filter-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.chip{display:flex;align-items:center;gap:3px;padding:4px 10px;border-radius:20px;border:1px solid var(--bd);background:#fff;color:var(--t2);font-size:11px;font-weight:500;cursor:pointer;font-family:var(--fn);transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.chip:hover{border-color:var(--brand);color:var(--brand);}
+.chip.on{background:var(--brand-l);border-color:var(--brand);color:var(--brand);}
+.price-seg{display:flex;border:1px solid var(--bd);border-radius:7px;overflow:hidden;flex-shrink:0;}
+.pseg{padding:4px 9px;font-size:11px;font-weight:500;color:var(--t2);cursor:pointer;background:#fff;border:none;font-family:var(--fn);transition:all .15s;}
+.pseg:not(:last-child){border-right:1px solid var(--bd);}
+.pseg.on{background:var(--brand-l);color:var(--brand);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:3px;animation:blink 1.8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* BODY */
+.body{display:flex;flex:1;overflow:hidden;min-height:0;}
+
+/* SIDEBAR */
+.sidebar{width:296px;flex-shrink:0;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--bd);overflow:hidden;}
+.sb-meta{padding:7px 11px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.sb-count{font-size:11px;color:var(--t2);}
+.sb-count strong{color:var(--t1);font-weight:600;}
+.sort-sel{font-size:11px;border:1px solid var(--bd);border-radius:6px;padding:3px 7px;background:#fff;color:var(--t1);cursor:pointer;font-family:var(--fn);}
+.card-list{overflow-y:auto;flex:1;padding:7px;}
+.card-list::-webkit-scrollbar{width:3px;}
+.card-list::-webkit-scrollbar-thumb{background:rgba(0,0,0,.1);border-radius:2px;}
+
+/* Restaurant card */
+.rcard{background:#fff;border:1px solid var(--bd);border-radius:var(--rl);padding:10px 11px;margin-bottom:5px;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+.rcard:hover{border-color:var(--bd2);box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.rcard.active{border:1.5px solid var(--brand);}
+.rc-top{display:flex;gap:9px;align-items:flex-start;}
+.rc-thumb{width:50px;height:50px;border-radius:8px;background:#F5F4F0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;position:relative;}
+.rc-hot{position:absolute;top:-4px;right:-4px;width:15px;height:15px;background:var(--brand);border-radius:50%;border:1.5px solid #fff;font-size:7px;display:flex;align-items:center;justify-content:center;color:#fff;}
+.rc-body{flex:1;min-width:0;}
+.rc-name{font-size:13px;font-weight:600;margin-bottom:2px;line-height:1.3;}
+.rc-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:2px;}
+.badge{font-size:10px;padding:2px 6px;border-radius:8px;font-weight:500;}
+.b-cat{background:var(--brand-l);color:#993C1D;}
+.b-new{background:#EAF3DE;color:#3B6D11;}
+.b-closed{background:#F5F4F0;color:var(--t3);}
+.rc-stars{color:var(--amber);font-size:11px;letter-spacing:-.5px;}
+.rc-rating{display:flex;align-items:center;gap:3px;font-size:11px;}
+.rc-rnum{font-weight:600;}
+.rc-rcnt{color:var(--t3);}
+.rc-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.fav-btn{width:24px;height:24px;border:1px solid var(--bd);border-radius:50%;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;line-height:1;}
+.fav-btn.on{background:var(--brand-l);border-color:var(--brand);}
+.rc-price{font-size:12px;font-weight:600;}
+.rc-dist{font-size:10px;color:var(--t3);}
+.rc-tags{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap;}
+.tag{font-size:10px;background:#F5F4F0;color:var(--t2);padding:2px 6px;border-radius:6px;}
+
+/* MAP PANE */
+.map-pane{flex:1;position:relative;background:#EDE8E0;overflow:hidden;}
+
+/* SVG fills pane — use meet so full campus map always visible */
+#mapSvg{position:absolute;inset:0;width:100%;height:100%;}
+
+/* Map overlay controls */
+.map-ctrl{position:absolute;top:12px;left:12px;z-index:5;display:flex;flex-direction:column;gap:5px;}
+.map-btn{width:30px;height:30px;background:#fff;border:1px solid var(--bd);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;font-weight:700;color:var(--t2);transition:background .15s;user-select:none;}
+.map-btn:hover{background:#F5F4F0;}
+.map-btn:active{transform:scale(.93);}
+
+.map-legend{position:absolute;bottom:12px;left:12px;z-index:5;background:#fff;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;}
+.leg-title{font-size:10px;font-weight:600;color:var(--t3);margin-bottom:4px;letter-spacing:.4px;}
+.leg-row{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--t2);margin-bottom:2px;}
+.leg-row:last-child{margin-bottom:0;}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* AI floating pill on map */
+.map-ai-pill{position:absolute;top:12px;right:12px;z-index:5;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:9px 12px;box-shadow:0 2px 12px rgba(0,0,0,.09);max-width:210px;}
+.map-ai-title{font-size:10px;font-weight:600;color:var(--brand);display:flex;align-items:center;gap:4px;margin-bottom:5px;}
+.map-ai-text{font-size:11px;color:var(--t1);line-height:1.5;}
+.map-ai-open{margin-top:7px;width:100%;padding:5px;background:var(--brand);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--fn);}
+
+/* Overlay views */
+.overlay-view{display:none;position:absolute;inset:0;background:#F5F4F0;overflow-y:auto;padding:11px;z-index:4;}
+.overlay-view.show{display:block;}
+
+/* RANK */
+.rank-tabs{display:flex;gap:4px;margin-bottom:10px;}
+.rtab{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;color:var(--t2);border:1px solid var(--bd);background:#fff;cursor:pointer;font-family:var(--fn);transition:all .15s;}
+.rtab.on{background:var(--brand-l);color:var(--brand);border-color:var(--brand);}
+.rank-list-card{background:#fff;border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
+.rank-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s;}
+.rank-row:last-child{border-bottom:none;}
+.rank-row:hover{background:#FAFAF8;}
+.rank-no{width:24px;text-align:center;font-size:12px;font-weight:700;color:var(--t3);flex-shrink:0;}
+.rank-medal{width:24px;text-align:center;font-size:17px;flex-shrink:0;}
+.rank-em{width:38px;height:38px;border-radius:8px;background:#F5F4F0;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.rank-info{flex:1;min-width:0;}
+.rank-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.rank-meta{display:flex;align-items:center;gap:4px;}
+.rank-score{text-align:right;flex-shrink:0;}
+.rank-big{font-size:17px;font-weight:700;}
+.rank-stars{font-size:10px;color:var(--amber);}
+
+/* CHECKIN */
+.section-label{font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.4px;margin-bottom:8px;}
+.checkin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:14px;}
+.checkin-card{background:#fff;border:1px solid var(--bd);border-radius:var(--rl);padding:12px;cursor:pointer;transition:border-color .15s;}
+.checkin-card:hover{border-color:var(--bd2);}
+.ci-emoji{font-size:26px;margin-bottom:7px;}
+.ci-name{font-size:12px;font-weight:600;margin-bottom:2px;}
+.ci-meta{font-size:11px;color:var(--t2);}
+.ci-count{font-size:11px;color:var(--brand);font-weight:600;margin-top:3px;}
+.empty-card{background:#fff;border:1px solid var(--bd);border-radius:var(--rl);padding:20px;text-align:center;color:var(--t3);font-size:12px;}
+
+/* DEALS */
+.deal-card{background:#fff;border:1px solid var(--bd);border-radius:var(--rl);padding:13px 15px;margin-bottom:7px;}
+.deal-badge{display:inline-block;background:var(--brand-l);color:#993C1D;font-size:10px;font-weight:600;padding:2px 8px;border-radius:9px;margin-bottom:6px;}
+.deal-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.deal-desc{font-size:12px;color:var(--t2);line-height:1.6;}
+.deal-expiry{font-size:11px;color:var(--t3);margin-top:5px;}
+
+/* DETAIL PANEL */
+.dp-overlay{position:fixed;inset:0;background:rgba(0,0,0,.22);z-index:100;display:none;}
+.dp-overlay.open{display:block;}
+.detail-panel{position:fixed;bottom:0;left:296px;right:0;background:#ffffff;border-top:1px solid var(--bd);border-radius:16px 16px 0 0;z-index:110;max-height:66vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .26s cubic-bezier(.32,.72,0,1);box-shadow:0 -4px 20px rgba(0,0,0,.10);}
+.detail-panel.open{transform:translateY(0);}
+.dp-handle-row{padding:9px 0 3px;display:flex;justify-content:center;cursor:pointer;flex-shrink:0;}
+.dp-handle{width:34px;height:4px;background:rgba(0,0,0,.10);border-radius:2px;}
+.dp-scroll{overflow-y:auto;padding:0 16px 22px;flex:1;}
+.dp-scroll::-webkit-scrollbar{width:3px;}
+.dp-scroll::-webkit-scrollbar-thumb{background:rgba(0,0,0,.10);border-radius:2px;}
+.dp-head{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px;}
+.dp-thumb{width:64px;height:64px;border-radius:11px;background:#F5F4F0;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;}
+.dp-title{font-size:17px;font-weight:700;margin-bottom:2px;}
+.dp-sub{font-size:12px;color:var(--t2);margin-bottom:4px;}
+.dp-rating{display:flex;align-items:center;gap:4px;font-size:12px;}
+.open-now{font-size:11px;color:#3B6D11;}
+.closed-now{font-size:11px;color:var(--t3);}
+.dp-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px;}
+.dp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.dstat{background:#F5F4F0;border-radius:var(--r);padding:9px;text-align:center;}
+.dstat-label{font-size:10px;color:var(--t3);margin-bottom:2px;}
+.dstat-val{font-size:16px;font-weight:700;}
+.dp-sec{margin-bottom:10px;}
+.dp-label{font-size:10px;font-weight:600;color:var(--t3);letter-spacing:.4px;margin-bottom:3px;}
+.dp-text{font-size:12px;color:var(--t2);line-height:1.65;}
+.dp-actions{display:flex;gap:7px;margin-top:12px;}
+.dp-btn{flex:1;padding:10px;border-radius:8px;font-size:12px;font-weight:600;border:none;cursor:pointer;font-family:var(--fn);transition:all .15s;}
+.dp-btn-sec{background:#F5F4F0;color:var(--t1);}
+.dp-btn-sec:hover{background:#EDECEA;}
+.dp-btn-pri{background:var(--brand);color:#fff;}
+.dp-btn-pri:hover{background:var(--brand-h);}
+
+/* AI PANEL */
+.ai-panel{position:fixed;top:0;right:0;bottom:0;width:310px;background:#ffffff;border-left:1px solid var(--bd);z-index:200;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .24s cubic-bezier(.32,.72,0,1);box-shadow:-4px 0 18px rgba(0,0,0,.09);}
+.ai-panel.open{transform:translateX(0);}
+.ai-panel-head{padding:13px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff;}
+.ai-panel-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;}
+.ai-beta{font-size:9px;background:var(--brand-l);color:var(--brand);padding:2px 7px;border-radius:9px;font-weight:600;}
+.ai-x{width:25px;height:25px;border:1px solid var(--bd);background:#F5F4F0;border-radius:50%;cursor:pointer;font-size:11px;color:var(--t2);display:flex;align-items:center;justify-content:center;}
+.ai-x:hover{background:#EDECEA;}
+.ai-context-bar{margin:10px 12px 0;padding:8px 10px;background:var(--brand-l);border-radius:8px;font-size:11px;color:#993C1D;line-height:1.5;display:none;}
+.ai-context-bar.show{display:block;}
+.ai-body{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:7px;}
+.ai-body::-webkit-scrollbar{width:3px;}
+.ai-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.10);border-radius:2px;}
+.ai-sug-label{font-size:11px;color:var(--t3);font-weight:500;}
+.ai-sug{padding:7px 10px;border-radius:7px;border:1px solid var(--bd);font-size:12px;color:var(--t2);cursor:pointer;background:#fff;font-family:var(--fn);text-align:left;transition:all .15s;}
+.ai-sug:hover{background:#F5F4F0;border-color:var(--bd2);}
+.ai-msg{display:flex;flex-direction:column;}
+.ai-msg.user{align-items:flex-end;}
+.ai-msg.bot{align-items:flex-start;}
+.ai-bubble{max-width:90%;padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.65;}
+.ai-msg.user .ai-bubble{background:var(--brand);color:#fff;border-radius:10px 10px 3px 10px;}
+.ai-msg.bot  .ai-bubble{background:#F5F4F0;color:var(--t1);border-radius:10px 10px 10px 3px;}
+.ai-typing{display:inline-flex;gap:4px;align-items:center;padding:9px 11px;background:#F5F4F0;border-radius:10px 10px 10px 3px;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--t3);animation:bop .9s ease-in-out infinite;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+@keyframes bop{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+.ai-footer{display:flex;gap:7px;padding:9px 11px;border-top:1px solid var(--bd);flex-shrink:0;background:#fff;}
+.ai-inp{flex:1;border:1px solid var(--bd);border-radius:7px;padding:7px 10px;font-size:12px;background:#F5F4F0;color:var(--t1);font-family:var(--fn);outline:none;transition:border-color .15s;}
+.ai-inp:focus{border-color:var(--brand);background:#fff;}
+.ai-send{width:30px;height:30px;background:var(--brand);border:none;border-radius:7px;color:#fff;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ai-send:hover{background:var(--brand-h);}
+
+/* TOAST */
+.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%) translateY(-6px);background:rgba(26,26,24,.88);color:#fff;padding:6px 14px;border-radius:18px;font-size:12px;font-weight:500;opacity:0;transition:all .2s;pointer-events:none;white-space:nowrap;z-index:400;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-icon">味</div>
+      <div>
+        <div class="logo-name">大学城美食地图</div>
+        <div class="logo-sub">理工 · 师范 · 医学院</div>
+      </div>
+    </div>
+    <div class="search-wrap" style="margin-left:10px;">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" style="opacity:.35;flex-shrink:0;"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+      <input id="qInput" placeholder="搜索餐厅、口味、菜系…">
+    </div>
+    <div class="nav-tabs" style="margin-left:8px;">
+      <button class="ntab on" data-tab="map">地图</button>
+      <button class="ntab" data-tab="rank">榜单</button>
+      <button class="ntab" data-tab="checkin">打卡</button>
+      <button class="ntab" data-tab="deals">优惠</button>
+    </div>
+    <div class="topbar-right">
+      <button class="ai-cta-btn" id="aiOpenBtn">
+        <span class="spark">✦</span> 今天吃什么？
+        <span class="ai-dot"></span>
+      </button>
+      <div class="avatar">我</div>
+    </div>
+  </header>
+
+  <!-- FEATURE BAR -->
+  <div class="feature-bar">
+    <div class="feat"><span class="fdot" style="background:var(--brand);"></span>AI 智能推荐 · 告别选择困难</div>
+    <div class="feat"><span class="fdot" style="background:var(--amber);"></span>实时筛选 · 距离 / 价格 / 营业状态</div>
+    <div class="feat"><span class="fdot" style="background:var(--blue);"></span>186 家餐厅 · 3 所高校全覆盖</div>
+    <div class="feat"><span class="fdot" style="background:var(--green);"></span>学生专属 · 榜单 / 打卡 / 优惠</div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <div class="filter-row" id="catRow">
+      <button class="chip on" data-cat="all">🍽 全部</button>
+      <button class="chip" data-cat="正餐">🍜 正餐</button>
+      <button class="chip" data-cat="小吃">🥟 小吃</button>
+      <button class="chip" data-cat="奶茶">🧋 饮品</button>
+      <button class="chip" data-cat="快餐">🍱 快餐</button>
+      <button class="chip" data-cat="夜宵">🍢 夜宵</button>
+      <button class="chip" data-cat="甜品">🍡 甜品</button>
+    </div>
+    <div class="filter-row">
+      <span style="font-size:11px;color:var(--t3);flex-shrink:0;">人均</span>
+      <div class="price-seg">
+        <button class="pseg on" data-p="all">全部</button>
+        <button class="pseg" data-p="¥">¥&lt;15</button>
+        <button class="pseg" data-p="¥¥">¥15–30</button>
+        <button class="pseg" data-p="¥¥¥">¥30+</button>
+      </div>
+      <button class="chip" id="openChip" style="margin-left:4px;"><span class="live-dot"></span>营业中</button>
+      <span style="margin-left:auto;font-size:11px;color:var(--t3);">📍 东门附近</span>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-meta" id="sbMeta">
+        <span class="sb-count"><strong id="cnt">8</strong> 家餐厅</span>
+        <select class="sort-sel" id="sortSel">
+          <option value="综合">综合排序</option>
+          <option value="距离">距离最近</option>
+          <option value="评分">评分最高</option>
+          <option value="价格">价格最低</option>
+        </select>
+      </div>
+      <div class="card-list" id="cardList"></div>
+    </div>
+
+    <!-- MAP PANE -->
+    <div class="map-pane" id="mapPane">
+
+      <!-- SVG Map — preserveAspectRatio meet ensures full map visible at all aspect ratios -->
+      <svg id="mapSvg" viewBox="0 0 720 480" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <rect width="720" height="480" fill="#EDE8E0"/>
+        <!-- horizontal roads -->
+        <rect x="0" y="176" width="720" height="20" fill="#D5CFC7"/>
+        <rect x="0" y="320" width="720" height="18" fill="#D5CFC7"/>
+        <!-- vertical roads -->
+        <rect x="220" y="0" width="18" height="480" fill="#D5CFC7"/>
+        <rect x="426" y="0" width="18" height="480" fill="#D5CFC7"/>
+        <!-- campus green fills -->
+        <rect x="14" y="14" width="188" height="142" fill="#C8DCA8" rx="11"/>
+        <rect x="250" y="208" width="158" height="92" fill="#C8DCA8" rx="11"/>
+        <rect x="456" y="14" width="246" height="142" fill="#C8DCA8" rx="11"/>
+        <!-- road labels -->
+        <text x="360" y="191" font-size="10" fill="#A8A098" text-anchor="middle" font-family="Noto Sans SC">大学路</text>
+        <text x="360" y="335" font-size="10" fill="#A8A098" text-anchor="middle" font-family="Noto Sans SC">学府大道</text>
+        <text x="229" y="96" font-size="10" fill="#A8A098" text-anchor="middle" font-family="Noto Sans SC" transform="rotate(-90,229,96)">科技路</text>
+        <text x="435" y="96" font-size="10" fill="#A8A098" text-anchor="middle" font-family="Noto Sans SC" transform="rotate(-90,435,96)">创业路</text>
+        <!-- campus dashed borders -->
+        <rect x="16" y="16" width="184" height="138" fill="none" stroke="#5A8A38" stroke-width="1.5" rx="10" stroke-dasharray="6,4"/>
+        <rect x="252" y="210" width="154" height="88" fill="none" stroke="#3A6AAA" stroke-width="1.5" rx="10" stroke-dasharray="6,4"/>
+        <rect x="458" y="16" width="242" height="138" fill="none" stroke="#B07825" stroke-width="1.5" rx="10" stroke-dasharray="6,4"/>
+        <!-- campus labels -->
+        <text x="108" y="38" font-size="12" fill="#3A6020" font-weight="700" text-anchor="middle" font-family="Noto Sans SC">理工大学</text>
+        <text x="329" y="228" font-size="12" fill="#2A5080" font-weight="700" text-anchor="middle" font-family="Noto Sans SC">师范大学</text>
+        <text x="579" y="38" font-size="12" fill="#7A5018" font-weight="700" text-anchor="middle" font-family="Noto Sans SC">医学院</text>
+        <!-- dynamic pins -->
+        <g id="pinsG"></g>
+      </svg>
+
+      <!-- Map controls -->
+      <div class="map-ctrl" id="mapCtrl">
+        <div class="map-btn" id="zoomIn">+</div>
+        <div class="map-btn" id="zoomOut">−</div>
+        <div class="map-btn">◎</div>
+      </div>
+
+      <!-- Legend -->
+      <div class="map-legend" id="mapLegend">
+        <div class="leg-title">图例</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#E8472A;"></div>正餐</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#F0992B;"></div>小吃 / 夜宵</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#378ADD;"></div>饮品 / 甜品</div>
+        <div class="leg-row"><div class="leg-dot" style="background:#639922;"></div>快餐</div>
+      </div>
+
+      <!-- AI floating hint -->
+      <div class="map-ai-pill" id="mapAiPill">
+        <div class="map-ai-title"><span style="animation:twirl 2.5s linear infinite;display:inline-block;">✦</span> AI 美食助理</div>
+        <div class="map-ai-text">告诉我你今天想吃什么，帮你找到最合适的选择。</div>
+        <button class="map-ai-open" id="mapAiBtn">开始对话 →</button>
+      </div>
+
+      <!-- RANK overlay -->
+      <div class="overlay-view" id="rankView">
+        <div class="rank-tabs">
+          <button class="rtab on" data-sort="rating">综合评分</button>
+          <button class="rtab" data-sort="popular">最多点评</button>
+          <button class="rtab" data-sort="cheap">价格最低</button>
+        </div>
+        <div class="rank-list-card" id="rankList"></div>
+      </div>
+
+      <!-- CHECKIN overlay -->
+      <div class="overlay-view" id="checkinView">
+        <div class="section-label">本周热门打卡</div>
+        <div class="checkin-grid" id="checkinGrid"></div>
+        <div class="section-label">我的打卡记录</div>
+        <div class="empty-card">还没有打卡记录，快去探店吧 🍜</div>
+      </div>
+
+      <!-- DEALS overlay -->
+      <div class="overlay-view" id="dealsView">
+        <div class="deal-card">
+          <div class="deal-badge">🎉 限时特惠</div>
+          <div class="deal-title">沙县小吃新店开业立减 ¥5</div>
+          <div class="deal-desc">全单立减，每日前50单有效，新店装修干净，蒸饺拌面套餐¥15起。</div>
+          <div class="deal-expiry">有效期至本月底</div>
+        </div>
+        <div class="deal-card">
+          <div class="deal-badge">☕ 饮品活动</div>
+          <div class="deal-title">茶颜悦色 · 第二杯半价</div>
+          <div class="deal-desc">周三、周四限定，两人同行一人半价，书院店专属。</div>
+          <div class="deal-expiry">每周三四</div>
+        </div>
+        <div class="deal-card">
+          <div class="deal-badge">🍢 夜宵专享</div>
+          <div class="deal-title">老王烧烤 · 满3人赠烤玉米</div>
+          <div class="deal-desc">3人及以上同桌赠烤玉米一份，22:00–00:00时段有效。</div>
+          <div class="deal-expiry">本月有效</div>
+        </div>
+        <div class="deal-card">
+          <div class="deal-badge">🎓 学生专属</div>
+          <div class="deal-title">北门精品咖啡 · 凭学生证9折</div>
+          <div class="deal-desc">仅限堂食，全年有效，考研备考再添优惠。</div>
+          <div class="deal-expiry">长期有效</div>
+        </div>
+      </div>
+
+    </div><!-- /map-pane -->
+  </div><!-- /body -->
+</div><!-- /shell -->
+
+<!-- DETAIL PANEL -->
+<div class="dp-overlay" id="dpOverlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="dp-handle-row" onclick="closeDetail()"><div class="dp-handle"></div></div>
+  <div class="dp-scroll">
+    <div class="dp-head">
+      <div class="dp-thumb" id="dpThumb">🍜</div>
+      <div style="flex:1;">
+        <div class="dp-title" id="dpTitle">—</div>
+        <div class="dp-sub"   id="dpSub">—</div>
+        <div class="dp-rating">
+          <span style="color:var(--amber);font-size:12px;" id="dpStars">★★★★★</span>
+          <span style="font-weight:600;font-size:12px;" id="dpRating">4.8</span>
+          <span style="font-size:11px;color:var(--t3);" id="dpReviews">(320条)</span>
+          <span id="dpOpen" class="open-now" style="margin-left:5px;">● 营业中</span>
+        </div>
+      </div>
+      <button class="fav-btn" id="dpFav" onclick="toggleFavDetail()" style="align-self:flex-start;margin-top:2px;">♡</button>
+    </div>
+    <div class="dp-tags" id="dpTags"></div>
+    <div class="dp-stats">
+      <div class="dstat"><div class="dstat-label">人均</div><div class="dstat-val" id="dpAvg">¥15</div></div>
+      <div class="dstat"><div class="dstat-label">距离</div><div class="dstat-val" id="dpDist">200m</div></div>
+      <div class="dstat"><div class="dstat-label">等位</div><div class="dstat-val" id="dpWait">约5分</div></div>
+    </div>
+    <div class="dp-sec"><div class="dp-label">学生推荐理由</div><div class="dp-text" id="dpDesc">—</div></div>
+    <div class="dp-sec"><div class="dp-label">营业时间</div><div class="dp-text" id="dpHours">—</div></div>
+    <div class="dp-actions">
+      <button class="dp-btn dp-btn-sec" onclick="closeDetail()">关闭</button>
+      <button class="dp-btn dp-btn-pri" id="dpAiBtn">✦ AI 深度推荐</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI PANEL -->
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-panel-head">
+    <div class="ai-panel-title">✦ AI 美食助理 <span class="ai-beta">Beta</span></div>
+    <div class="ai-x" id="aiCloseBtn">✕</div>
+  </div>
+  <div class="ai-context-bar" id="aiContextBar"></div>
+  <div class="ai-body" id="aiBody">
+    <span class="ai-sug-label">快速提问：</span>
+    <button class="ai-sug" onclick="qa('今天想吃辣的，预算15元以内推荐什么？')">🌶 预算15元，求辣食推荐</button>
+    <button class="ai-sug" onclick="qa('东门附近最快的早餐，7点前能拿到的')">⚡ 早八前，拿了就走</button>
+    <button class="ai-sug" onclick="qa('三人聚餐，想找有氛围感的地方')">👥 三人聚餐，要有氛围</button>
+    <button class="ai-sug" onclick="qa('最近有没有新开的口碑好的店？')">✨ 新店推荐，避免踩雷</button>
+    <button class="ai-sug" onclick="qa('深夜宵夜，22点后还开着的有哪些？')">🌙 深夜宵夜，22点后</button>
+  </div>
+  <div class="ai-footer">
+    <input class="ai-inp" id="aiInput" placeholder="问我今天吃什么…" onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" onclick="sendAI()">↑</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA=[
+  {id:1,name:'老四川麻辣烫',cat:'正餐',price:'¥',avg:12,emoji:'🍜',rating:4.8,reviews:521,dist:120,wait:'约3分',hot:true,isNew:false,open:true,tags:['超辣','辣度可调','学生最爱'],desc:'自选锅底，食材新鲜，辣度可调节。东门人气第一，下课高峰期略排队，建议避开12点和18点。',hours:'10:30–22:00 每日',x:148,y:154},
+  {id:2,name:'阿婆手工煎饼',cat:'小吃',price:'¥',avg:8,emoji:'🥙',rating:4.9,reviews:843,dist:80,wait:'0分',hot:true,isNew:false,open:true,tags:['早餐','现做','20年老摊'],desc:'20年口碑老摊，鸡蛋果子酥脆，早高峰快速出餐。7点开摊卖完即止，周末可能早早售罄。',hours:'07:00–10:30 周一至六',x:82,y:172},
+  {id:3,name:'茶颜悦色·书院店',cat:'奶茶',price:'¥¥',avg:18,emoji:'🧋',rating:4.7,reviews:302,dist:250,wait:'约10分',hot:false,isNew:true,open:true,tags:['校内首家','下午茶','拍照打卡'],desc:'校内唯一茶颜，下午茶打卡首选。推荐幽兰拿铁，避开14–16点高峰，工作日等位更短。',hours:'10:00–21:30 每日',x:327,y:252},
+  {id:4,name:'沙县小吃·校门新店',cat:'快餐',price:'¥',avg:14,emoji:'🥘',rating:4.6,reviews:1024,dist:50,wait:'约5分',hot:true,isNew:true,open:true,tags:['刚开业','全天候','性价比王'],desc:'新开业装修干净，蒸饺拌面套餐性价比之王。营业时间覆盖三餐及宵夜，不想走远的首选。',hours:'08:00–23:00 每日',x:246,y:158},
+  {id:5,name:'老王深夜烧烤',cat:'夜宵',price:'¥¥',avg:35,emoji:'🍢',rating:4.7,reviews:289,dist:400,wait:'约15分',hot:false,isNew:false,open:false,tags:['22点后','聚会','烤生蚝'],desc:'22点后开始热闹，烤生蚝和羊肉串是绝对招牌。适合多人聚会，建议3人以上，单人量大。',hours:'20:00–凌晨02:00',x:534,y:258},
+  {id:6,name:'雪藏甜品站',cat:'甜品',price:'¥¥',avg:22,emoji:'🍡',rating:4.5,reviews:178,dist:320,wait:'0分',hot:false,isNew:false,open:true,tags:['芒果系列','冰沙','拍照打卡'],desc:'芒果班戟和杨枝甘露口感细腻，甜品控专属地，夏天排队较长，工作日体验更好。',hours:'11:00–21:00',x:506,y:328},
+  {id:7,name:'北门精品咖啡',cat:'奶茶',price:'¥¥¥',avg:32,emoji:'☕',rating:4.8,reviews:95,dist:500,wait:'0分',hot:false,isNew:false,open:true,tags:['学习圣地','插座多','WiFi稳'],desc:'考研备考首选，插座位置充足，WiFi稳定。单品咖啡水准高，考试周建议工作日来。',hours:'08:30–22:00',x:614,y:150},
+  {id:8,name:'快乐汉堡',cat:'快餐',price:'¥',avg:16,emoji:'🍔',rating:4.3,reviews:412,dist:180,wait:'约2分',hot:false,isNew:false,open:true,tags:['外卖快','现炸薯条','西式'],desc:'薯条现炸酥脆，外卖响应快，不想走路的懒人首选，堂食汉堡现做现卖。',hours:'10:00–22:30',x:390,y:152},
+];
+const PIN_COLOR={正餐:'#E8472A',小吃:'#F0992B',夜宵:'#F0992B',奶茶:'#378ADD',甜品:'#378ADD',快餐:'#639922'};
+const AI_REPLIES=[
+  '根据你的需求，推荐：\n🥇 老四川麻辣烫 — ¥12，120m，辣度可调\n🥈 沙县小吃新店 — ¥14，50m，性价比之王\n\n老四川建议避开12点和18点高峰，11点前去等位最短！',
+  '预算15元以内最近的：\n• 阿婆煎饼 ¥8（80m，早餐限定）\n• 沙县小吃 ¥14（50m，全天）\n• 快乐汉堡 ¥16（180m，稍微超一点）\n\n最推荐沙县，新店干净，拌面+蒸饺套餐刚好¥15。',
+  '三人聚餐首推深夜烧烤老王 🍢\n人均¥35，烤生蚝必点，22点后才开门。\n\n白天聚餐选雪藏甜品+茶颜组合，下午茶氛围满分！',
+  '近期新开口碑好的：\n✨ 沙县小吃新店（北门，开业半月评分4.6）\n✨ 茶颜悦色书院店（校内首家，评分4.7）\n两家踩雷概率极低，强烈推荐！',
+  '22点后还营业的：\n🌙 老王深夜烧烤 20:00–凌晨02:00\n🌙 沙县小吃 08:00–23:00\n\n深夜宵夜首选老王，多人一起更值，单人量偏大。',
+  '东门附近最快的：\n⚡ 阿婆煎饼 80m（早餐限定7点开摊）\n⚡ 沙县小吃 50m（全天，5分钟出餐）\n⚡ 快乐汉堡 180m（外卖快）\n\n最快是沙县，出门两步就到！',
+];
+
+let catF='all',priceF='all',openF=false,sortM='综合';
+let favs=new Set(),activeId=null,aiMsgs=[],aiStarted=false,aiCtx='';
+
+/* ZOOM */
+let zoom=1;
+const VB=[0,0,720,480];
+function applyZoom(){
+  const w=VB[2]/zoom,h=VB[3]/zoom;
+  document.getElementById('mapSvg').setAttribute('viewBox',`${VB[2]/2-w/2} ${VB[3]/2-h/2} ${w} ${h}`);
+}
+document.getElementById('zoomIn').addEventListener('click',()=>{zoom=Math.min(zoom*1.3,4);applyZoom();});
+document.getElementById('zoomOut').addEventListener('click',()=>{zoom=Math.max(zoom/1.3,1);applyZoom();});
+
+/* FILTER */
+function getFiltered(){
+  let d=[...DATA];
+  if(catF!=='all') d=d.filter(r=>r.cat===catF);
+  if(priceF!=='all') d=d.filter(r=>r.price===priceF);
+  if(openF) d=d.filter(r=>r.open);
+  const q=document.getElementById('qInput').value.trim().toLowerCase();
+  if(q) d=d.filter(r=>r.name.includes(q)||r.cat.includes(q)||r.desc.includes(q)||r.tags.join('').includes(q));
+  if(sortM==='距离') d.sort((a,b)=>a.dist-b.dist);
+  else if(sortM==='评分') d.sort((a,b)=>b.rating-a.rating);
+  else if(sortM==='价格') d.sort((a,b)=>a.avg-b.avg);
+  return d;
+}
+
+/* RENDER CARDS */
+function renderCards(){
+  const data=getFiltered();
+  document.getElementById('cnt').textContent=data.length;
+  document.getElementById('cardList').innerHTML=data.map(r=>`
+    <div class="rcard${activeId===r.id?' active':''}" onclick="openDetail(${r.id})">
+      <div class="rc-top">
+        <div class="rc-thumb">${r.emoji}${r.hot?'<div class="rc-hot">🔥</div>':''}</div>
+        <div class="rc-body">
+          <div class="rc-name">${r.name}</div>
+          <div class="rc-row">
+            <span class="badge b-cat">${r.cat}</span>
+            ${r.isNew?'<span class="badge b-new">新店</span>':''}
+            ${!r.open?'<span class="badge b-closed">已打烊</span>':''}
+            <span style="font-size:10px;color:var(--t3);">📍${r.dist}m</span>
+          </div>
+          <div class="rc-rating">
+            <span class="rc-stars">${'★'.repeat(Math.round(r.rating))}</span>
+            <span class="rc-rnum">${r.rating}</span>
+            <span class="rc-rcnt">(${r.reviews})</span>
+          </div>
+        </div>
+        <div class="rc-right">
+          <button class="fav-btn${favs.has(r.id)?' on':''}" onclick="event.stopPropagation();toggleFav(${r.id})">${favs.has(r.id)?'❤':'♡'}</button>
+          <span class="rc-price">¥${r.avg}</span>
+          <span class="rc-dist">${r.dist}m</span>
+        </div>
+      </div>
+      <div class="rc-tags">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+/* RENDER PINS */
+function renderPins(){
+  const vis=new Set(getFiltered().map(r=>r.id));
+  document.getElementById('pinsG').innerHTML=DATA.map(r=>{
+    const col=PIN_COLOR[r.cat]||'#888';
+    const dim=!vis.has(r.id);
+    const sel=activeId===r.id;
+    const sz=sel?18:13;
+    return `<g style="cursor:pointer;opacity:${dim?.2:1}" onclick="openDetail(${r.id})">
+      <circle cx="${r.x}" cy="${r.y}" r="${sz+4}" fill="rgba(0,0,0,.07)"/>
+      <circle cx="${r.x}" cy="${r.y}" r="${sz}" fill="${col}" stroke="#fff" stroke-width="2.5"/>
+      <text x="${r.x}" y="${r.y+5}" font-size="${sel?14:11}" text-anchor="middle" font-family="Noto Sans SC">${r.emoji}</text>
+      ${sel?`<rect x="${r.x-36}" y="${r.y-40}" width="72" height="18" rx="5" fill="#fff" stroke="rgba(0,0,0,.12)" stroke-width=".8"/>
+      <text x="${r.x}" y="${r.y-27}" font-size="10" text-anchor="middle" fill="#1A1A18" font-family="Noto Sans SC" font-weight="700">${r.name.slice(0,7)}</text>`:''}
+    </g>`;
+  }).join('');
+}
+
+/* DETAIL */
+function openDetail(id){
+  const r=DATA.find(x=>x.id===id);
+  if(!r) return;
+  activeId=id;
+  document.getElementById('dpThumb').textContent=r.emoji;
+  document.getElementById('dpTitle').textContent=r.name;
+  document.getElementById('dpSub').textContent=r.cat+' · 人均¥'+r.avg;
+  document.getElementById('dpStars').textContent='★'.repeat(Math.round(r.rating))+'☆'.repeat(5-Math.round(r.rating));
+  document.getElementById('dpRating').textContent=r.rating;
+  document.getElementById('dpReviews').textContent='('+r.reviews+'条)';
+  document.getElementById('dpAvg').textContent='¥'+r.avg;
+  document.getElementById('dpDist').textContent=r.dist+'m';
+  document.getElementById('dpWait').textContent=r.wait;
+  document.getElementById('dpDesc').textContent=r.desc;
+  document.getElementById('dpHours').textContent=r.hours;
+  const ob=document.getElementById('dpOpen');
+  ob.textContent=r.open?'● 营业中':'● 已打烊';
+  ob.className=r.open?'open-now':'closed-now';
+  document.getElementById('dpTags').innerHTML=r.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  const fb=document.getElementById('dpFav');
+  fb.textContent=favs.has(id)?'❤':'♡';
+  fb.className='fav-btn'+(favs.has(id)?' on':'');
+  document.getElementById('dpAiBtn').onclick=()=>{
+    aiCtx=`你正在查看「${r.name}」（${r.cat}，人均¥${r.avg}，评分${r.rating}）`;
+    closeDetail();
+    openAI();
+    setTimeout(()=>qa(`帮我深度了解「${r.name}」：招牌菜、最佳就餐时间、以及附近相似但更小众的替代选择？`),80);
+  };
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('dpOverlay').classList.add('open');
+  renderCards(); renderPins();
+}
+function closeDetail(){
+  activeId=null;
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('dpOverlay').classList.remove('open');
+  renderCards(); renderPins();
+}
+function toggleFav(id){
+  favs.has(id)?favs.delete(id):favs.add(id);
+  showToast(favs.has(id)?'已收藏 ❤':'已取消收藏');
+  renderCards();
+  if(activeId===id){
+    const fb=document.getElementById('dpFav');
+    fb.textContent=favs.has(id)?'❤':'♡';
+    fb.className='fav-btn'+(favs.has(id)?' on':'');
+  }
+}
+function toggleFavDetail(){if(activeId) toggleFav(activeId);}
+
+/* TOAST */
+let _tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* AI */
+function openAI(){
+  document.getElementById('aiPanel').classList.add('open');
+  const bar=document.getElementById('aiContextBar');
+  if(aiCtx){bar.textContent='📍 '+aiCtx;bar.classList.add('show');}
+  else{bar.classList.remove('show');}
+}
+function closeAI(){document.getElementById('aiPanel').classList.remove('open');aiCtx='';}
+document.getElementById('aiOpenBtn').addEventListener('click',openAI);
+document.getElementById('mapAiBtn').addEventListener('click',openAI);
+document.getElementById('aiCloseBtn').addEventListener('click',closeAI);
+
+function renderAI(){
+  const body=document.getElementById('aiBody');
+  if(aiStarted) body.querySelectorAll('.ai-sug-label,.ai-sug').forEach(el=>el.style.display='none');
+  body.querySelectorAll('.ai-msg,.ai-tw').forEach(el=>el.remove());
+  aiMsgs.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='ai-msg '+m.role;
+    d.innerHTML=`<div class="ai-bubble">${m.text.replace(/\n/g,'<br>')}</div>`;
+    body.appendChild(d);
+  });
+  body.scrollTop=body.scrollHeight;
+}
+function qa(q){openAI();document.getElementById('aiInput').value=q;sendAI();}
+function sendAI(){
+  const inp=document.getElementById('aiInput');
+  const q=inp.value.trim();
+  if(!q) return;
+  aiStarted=true;
+  aiMsgs.push({role:'user',text:q});
+  inp.value='';
+  renderAI();
+  const body=document.getElementById('aiBody');
+  const tw=document.createElement('div');
+  tw.className='ai-tw';
+  tw.innerHTML='<div class="ai-typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  body.appendChild(tw);
+  body.scrollTop=body.scrollHeight;
+  setTimeout(()=>{
+    tw.remove();
+    aiMsgs.push({role:'bot',text:AI_REPLIES[Math.floor(Math.random()*AI_REPLIES.length)]});
+    renderAI();
+  },900);
+}
+
+/* TABS */
+const OVERLAYS={rank:'rankView',checkin:'checkinView',deals:'dealsView'};
+function setTab(tab){
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
+  document.querySelector(`.ntab[data-tab="${tab}"]`).classList.add('on');
+  const isMap=tab==='map';
+  document.getElementById('sbMeta').style.display=isMap?'flex':'none';
+  document.getElementById('cardList').style.display=isMap?'block':'none';
+  Object.values(OVERLAYS).forEach(id=>document.getElementById(id).classList.remove('show'));
+  document.getElementById('mapCtrl').style.display=isMap?'flex':'none';
+  document.getElementById('mapLegend').style.display=isMap?'block':'none';
+  document.getElementById('mapAiPill').style.display=isMap?'block':'none';
+  document.getElementById('mapSvg').style.opacity=isMap?'1':'0';
+  if(!isMap&&OVERLAYS[tab]) document.getElementById(OVERLAYS[tab]).classList.add('show');
+  if(tab==='rank') renderRank('rating');
+  if(tab==='checkin') renderCheckin();
+}
+document.querySelectorAll('.ntab').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+
+/* RANK */
+function renderRank(sort){
+  const medals=['🥇','🥈','🥉'];
+  let d=[...DATA];
+  if(sort==='rating') d.sort((a,b)=>b.rating-a.rating);
+  if(sort==='popular') d.sort((a,b)=>b.reviews-a.reviews);
+  if(sort==='cheap') d.sort((a,b)=>a.avg-b.avg);
+  document.getElementById('rankList').innerHTML=d.map((r,i)=>`
+    <div class="rank-row" onclick="switchToMap(${r.id})">
+      <div class="${i<3?'rank-medal':'rank-no'}">${i<3?medals[i]:i+1}</div>
+      <div class="rank-em">${r.emoji}</div>
+      <div class="rank-info">
+        <div class="rank-name">${r.name}</div>
+        <div class="rank-meta">
+          <span class="badge b-cat">${r.cat}</span>
+          <span style="font-size:10px;color:var(--t3);">均¥${r.avg} · ${r.dist}m</span>
+        </div>
+      </div>
+      <div class="rank-score">
+        <div class="rank-big">${r.rating.toFixed(1)}</div>
+        <div class="rank-stars">${'★'.repeat(Math.round(r.rating))}</div>
+      </div>
+    </div>`).join('');
+}
+document.querySelectorAll('.rtab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.rtab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');renderRank(btn.dataset.sort);
+}));
+
+/* CHECKIN */
+function renderCheckin(){
+  const d=[...DATA].sort((a,b)=>b.reviews-a.reviews).slice(0,6);
+  document.getElementById('checkinGrid').innerHTML=d.map(r=>`
+    <div class="checkin-card" onclick="switchToMap(${r.id})">
+      <div class="ci-emoji">${r.emoji}</div>
+      <div class="ci-name">${r.name}</div>
+      <div class="ci-meta">${r.cat} · 均¥${r.avg}</div>
+      <div class="ci-count">📸 ${r.reviews} 人打卡</div>
+    </div>`).join('');
+}
+
+function switchToMap(id){setTab('map');setTimeout(()=>openDetail(id),50);}
+
+/* FILTER EVENTS */
+document.getElementById('catRow').addEventListener('click',e=>{
+  const btn=e.target.closest('.chip');
+  if(!btn||!btn.dataset.cat) return;
+  document.querySelectorAll('#catRow .chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');catF=btn.dataset.cat;
+  renderCards();renderPins();
+});
+document.querySelectorAll('.pseg').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.pseg').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');priceF=b.dataset.p;
+  renderCards();renderPins();
+}));
+document.getElementById('openChip').addEventListener('click',function(){
+  openF=!openF;this.classList.toggle('on',openF);
+  renderCards();renderPins();
+});
+document.getElementById('sortSel').addEventListener('change',function(){sortM=this.value;renderCards();});
+document.getElementById('qInput').addEventListener('input',()=>{renderCards();renderPins();});
+
+renderCards();renderPins();
+</script>
+</body>
+</html>
