@@ -78,7 +78,3 @@ university-food-map/
 - [ ] 微信小程序版本
 
 ---
-
-## 📄 License
-
-MIT
